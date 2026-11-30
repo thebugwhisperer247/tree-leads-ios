@@ -12,6 +12,10 @@ struct AddLeadSheet: View {
 
     @FocusState private var notesFocused: Bool
     @State private var showNoteOptions = false
+    /// Separate from `notesFocused` on purpose: @FocusState cannot focus a view
+    /// that isn't on screen yet, so "Other…" has to reveal the field first and
+    /// focus it a beat later.
+    @State private var typingNote = false
     @State private var showSourceChoice = false
     @State private var showCamera = false
     @State private var showLibrary = false
@@ -50,7 +54,7 @@ struct AddLeadSheet: View {
                 Section {
                     // Empty and untouched: a tap offers the standard notes.
                     // Anything else: an ordinary editable field.
-                    if notes.isEmpty && !notesFocused {
+                    if notes.isEmpty && !typingNote {
                         Button {
                             showNoteOptions = true
                         } label: {
@@ -71,6 +75,12 @@ struct AddLeadSheet: View {
                             .font(Brand.font(17, .regular))
                             .focused($notesFocused)
                             .submitLabel(.done)
+                            .onAppear {
+                                guard typingNote else { return }
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                    notesFocused = true
+                                }
+                            }
                     }
                                 } header: {
                     sectionTitle("Notes")
@@ -116,9 +126,7 @@ struct AddLeadSheet: View {
                 ForEach(Brand.standardNotes, id: \.self) { option in
                     Button(option) { appendNote(option) }
                 }
-                Button("Other\u{2026}") {
-                    DispatchQueue.main.async { notesFocused = true }
-                }
+                Button("Other\u{2026}") { typingNote = true }
                 Button("Cancel", role: .cancel) {}
             }
             .confirmationDialog("Add a photo", isPresented: $showSourceChoice, titleVisibility: .visible) {
