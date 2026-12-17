@@ -23,6 +23,7 @@ struct ContentView: View {
     @State private var draftNotes = ""
     @State private var draftParts = ResolvedAddress.empty
     @State private var draftPhoto: UIImage?
+    @State private var draftPrice = ""
     @State private var isLookingUp = false
     @State private var showAddSheet = false
 
@@ -46,6 +47,7 @@ struct ContentView: View {
             AddLeadSheet(address: $draftAddress,
                          notes: $draftNotes,
                          photo: $draftPhoto,
+                         priceText: $draftPrice,
                          isLookingUp: isLookingUp,
                          onAdd: commit,
                          onCancel: { showAddSheet = false })
@@ -252,6 +254,7 @@ struct ContentView: View {
         draftNotes = ""
         draftParts = .empty
         draftPhoto = nil
+        draftPrice = ""
         isLookingUp = true
         showAddSheet = true
 
@@ -274,6 +277,10 @@ struct ContentView: View {
         let address = draftAddress.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !address.isEmpty else { return }
 
+        // Tolerate "$1,200", "1200.", stray spaces — he's typing one-handed.
+        let cleanedPrice = draftPrice.filter { $0.isNumber || $0 == "." }
+        let price = Double(cleanedPrice)
+
         var photoFileName: String?
         if let draftPhoto {
             do {
@@ -291,6 +298,7 @@ struct ContentView: View {
                        notes: draftNotes.trimmingCharacters(in: .whitespacesAndNewlines),
                        latitude: coordinate.latitude,
                        longitude: coordinate.longitude,
+                       jobPrice: price,
                        photoFileName: photoFileName))
 
         showAddSheet = false
@@ -302,6 +310,7 @@ struct ContentView: View {
         draftCoordinate = nil
         draftToken = UUID()
         draftPhoto = nil
+        draftPrice = ""
         isLookingUp = false
     }
 

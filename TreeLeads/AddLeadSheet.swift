@@ -6,6 +6,7 @@ struct AddLeadSheet: View {
     @Binding var address: String
     @Binding var notes: String
     @Binding var photo: UIImage?
+    @Binding var priceText: String
     let isLookingUp: Bool
     let onAdd: () -> Void
     let onCancel: () -> Void
@@ -84,6 +85,19 @@ struct AddLeadSheet: View {
                     }
                                 } header: {
                     sectionTitle("Notes")
+                }
+
+                Section {
+                    HStack(spacing: 6) {
+                        Text("$")
+                            .font(Brand.font(17, .regular))
+                            .foregroundStyle(Brand.slate)
+                        TextField("0", text: $priceText)
+                            .font(Brand.font(17, .regular))
+                            .keyboardType(.decimalPad)
+                    }
+                } header: {
+                    sectionTitle("Job Price (optional)")
                 }
 
                 Section {

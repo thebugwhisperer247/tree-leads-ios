@@ -12,6 +12,9 @@ struct Lead: Identifiable, Codable, Equatable {
     var latitude: Double
     var longitude: Double
     var addedAt = Date()
+    /// Eyeball estimate from the truck, if he put one in. Optional so leads
+    /// saved before this field existed still decode.
+    var jobPrice: Double?
     /// File name inside the Photos directory, if the user snapped one.
     /// Optional, so leads saved before photos existed still decode.
     var photoFileName: String?

@@ -102,9 +102,16 @@ struct LeadListSheet: View {
                         .font(Brand.font(14, .regular))
                         .foregroundStyle(Brand.slate)
                 }
-                Text(lead.addedAt, format: .dateTime.month().day().year())
-                    .font(Brand.font(12, .regular))
-                    .foregroundStyle(Brand.slate.opacity(0.7))
+                HStack(spacing: 8) {
+                    Text(lead.addedAt, format: .dateTime.month().day().year())
+                        .font(Brand.font(12, .regular))
+                        .foregroundStyle(Brand.slate.opacity(0.7))
+                    if let price = lead.jobPrice {
+                        Text(price, format: .currency(code: "USD").precision(.fractionLength(0)))
+                            .font(Brand.font(12, .semibold))
+                            .foregroundStyle(Brand.greenDark)
+                    }
+                }
             }
         }
         .padding(.vertical, 6)

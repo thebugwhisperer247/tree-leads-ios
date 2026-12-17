@@ -3,8 +3,9 @@ import Foundation
 enum LeadExport {
 
     private static let headers = ["Address", "Street", "City", "State", "ZIP",
-                                  "Notes", "Date Added", "Photo", "Latitude", "Longitude"]
-    private static let widths: [Double] = [38, 24, 16, 8, 8, 30, 12, 26, 11, 11]
+                                  "Notes", "Job Price", "Date Added", "Photo",
+                                  "Latitude", "Longitude"]
+    private static let widths: [Double] = [38, 24, 16, 8, 8, 30, 11, 12, 26, 11, 11]
 
     /// The workbook plus every photo it references, so one share drops the whole
     /// set into the same folder.
@@ -29,6 +30,9 @@ enum LeadExport {
                 .text(lead.state),
                 .text(lead.zip),
                 .text(lead.notes),
+                // A real number, so the column sums and sorts in Excel.
+                // Blank rather than 0 when he didn't price it.
+                lead.jobPrice.map { XLSX.Cell.number($0) } ?? .text(""),
                 .text(formatter.string(from: lead.addedAt)),
                 .text(lead.photoFileName ?? ""),
                 .number(lead.latitude),
